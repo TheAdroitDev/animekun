@@ -19,6 +19,11 @@ export async function getServerSession(): Promise<Session | null> {
     return auth.api.getSession({ headers: await headers() });
 }
 
+// The current session read from the DB, skipping the 5-min cookie cache. Use for sensitive actions (delete account).
+export async function getFreshServerSession(): Promise<Session | null> {
+    return auth.api.getSession({ headers: await headers(), query: { disableCookieCache: true } });
+}
+
 // The current session, or a redirect to login that comes back to `returnTo`. Use in pages. 
 export async function requireSession(returnTo: string): Promise<Session> {
     const session = await getServerSession();

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useReducer, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Image as ImageIcon, Loader2, Play, Trophy } from "lucide-react";
+import { BookOpen, Hammer, Image as ImageIcon, Loader2, Play, Trophy } from "lucide-react";
 
 import { ROUTES } from "@/lib/constants/route";
 
@@ -27,6 +27,12 @@ import type {
 } from "../types";
 import { QuizCard } from "./QuizCard";
 import { QuizResults } from "./QuizResults";
+
+// Planned quiz types, shown as "Coming soon" cards (not selectable yet).
+const COMING_SOON = [
+    { label: "By genre", description: "Action, Romance, Isekai… a quiz from one genre." },
+    { label: "Pick an anime", description: "Questions about one show you love." },
+] as const;
 
 const MODE_INFO: Record<QuizMode, { label: string; description: string; icon: typeof BookOpen }> = {
     synopsis: { label: "Synopsis", description: "Read the plot, name the anime.", icon: BookOpen },
@@ -338,6 +344,22 @@ export function QuizGame({ initialRemaining, dailyLimit }: QuizGameProps) {
                     ))}
                 </div>
             </fieldset>
+
+            <div className="quiz-play-fieldset">
+                <p className="quiz-play-legend">More ways to play</p>
+                <div className="quiz-play-modes">
+                    {COMING_SOON.map((item) => (
+                        <button key={item.label} type="button" className="quiz-play-soon" aria-disabled="true">
+                            <span className="quiz-play-soon-top">
+                                <Hammer size={20} aria-hidden="true" className="soon-hammer" />
+                                <span className="soon-pill">Coming soon</span>
+                            </span>
+                            <span className="quiz-play-mode-label">{item.label}</span>
+                            <span className="quiz-play-mode-desc">{item.description}</span>
+                        </button>
+                    ))}
+                </div>
+            </div>
 
             <div className="quiz-play-footer">
                 <Link href={ROUTES.DASHBOARD.QUIZ_LEADERBOARD} prefetch={false} className="quiz-play-board-link">

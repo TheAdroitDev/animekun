@@ -9865,3 +9865,147 @@ a.quiz-review-title:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* /profile: bio, "Edit profile" and its form (step 10.2) */
+.profile-identity {
+  flex: 1;
+}
+
+.profile-bio {
+  margin-top: 6px;
+  max-width: 60ch;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.profile-edit-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.profile-edit-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-hover);
+}
+
+.profile-form {
+  gap: 6px;
+  max-width: 480px;
+}
+
+.profile-form-label {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.profile-form-optional {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.profile-form-input {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 16px; /* 16px+ stops iOS zooming into the field */
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  transition: border-color 0.15s ease;
+}
+
+.profile-form-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.profile-form-input:disabled {
+  opacity: 0.6;
+}
+
+.profile-form-textarea {
+  resize: vertical;
+  min-height: 72px;
+  line-height: 1.45;
+}
+
+.profile-form-count {
+  align-self: flex-end;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.profile-form-error {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-readable);
+}
+
+.profile-form-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.profile-form-save,
+.profile-form-cancel {
+  padding: 8px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.profile-form-save {
+  color: #fff;
+  background: var(--accent);
+}
+
+.profile-form-save:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.profile-form-cancel {
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid var(--border);
+}
+
+.profile-form-cancel:hover:not(:disabled) {
+  border-color: var(--border-hover);
+}
+
+.profile-form-save:disabled,
+.profile-form-cancel:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.profile-edit-btn:focus-visible,
+.profile-form-save:focus-visible,
+.profile-form-cancel:focus-visible {
+  outline: 2px solid var(--accent-readable);
+  outline-offset: 2px;
+}
+
+/* The form is taller than the text: keep the avatar at the top. */
+.profile-header:has(.profile-form) {
+  align-items: flex-start;
+}

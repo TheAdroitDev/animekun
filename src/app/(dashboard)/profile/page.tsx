@@ -8,8 +8,10 @@ import { ROUTES } from "@/lib/constants/route";
 import { UserAvatar } from "@/modules/auth/components/UserMenu";
 import { BOOKMARK_STATUSES, BOOKMARK_STATUS_LABELS } from "@/modules/bookmarks/types";
 import { getBookmarkCounts } from "@/modules/bookmarks/services/bookmark-service";
+import { AchievementGrid } from "@/modules/profile/components/AchievementGrid";
 import { ProfileIdentity } from "@/modules/profile/components/ProfileIdentity";
 import { getProfileUser } from "@/modules/profile/services/profile-service";
+import { getAchievements } from "@/modules/profile/utils/achievements";
 import { getUserQuizStats } from "@/modules/quiz/services/leaderboard";
 
 // Private page: dynamic (reads the session), never indexed.
@@ -143,6 +145,8 @@ export default async function ProfilePage() {
                     </ul>
                 )}
             </section>
+
+            <AchievementGrid achievements={getAchievements(bookmarkCounts, quiz)} />
         </div>
     );
 }

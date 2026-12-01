@@ -10009,3 +10009,93 @@ a.quiz-review-title:focus-visible {
 .profile-header:has(.profile-form) {
   align-items: flex-start;
 }
+
+/* /profile: achievement badges (step 10.3) */
+.profile-section-meta {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.achievements {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.achievement {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 12px;
+  text-align: center;
+  background: var(--bg-primary);
+  border: 1px solid var(--accent-subtle);
+  border-radius: 12px;
+}
+
+.achievement-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), #f59e0b);
+}
+
+.achievement-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.achievement-desc {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.achievement-status {
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-readable);
+}
+
+/* Locked: greyed out, progress instead of "Unlocked" */
+.achievement-locked {
+  border-color: var(--border);
+  border-style: dashed;
+}
+
+.achievement-locked .achievement-icon {
+  color: var(--text-muted);
+  background: var(--bg-secondary);
+}
+
+.achievement-locked .achievement-title {
+  color: var(--text-secondary);
+}
+
+.achievement-locked .achievement-desc {
+  color: var(--text-muted);
+}
+
+.achievement-locked .achievement-status {
+  color: var(--text-muted);
+}
+
+@media (max-width: 640px) {
+  .achievements {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

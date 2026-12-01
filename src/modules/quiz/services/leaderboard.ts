@@ -92,6 +92,7 @@ type StatsRow = {
     correct: number;
     answered: number;
     best_streak: number;
+    best_correct: number;
     best_game: { score: number; mode: QuizMode; difficulty: Difficulty } | null;
 };
 
@@ -105,6 +106,7 @@ export async function getUserQuizStats(userId: string): Promise<UserQuizStats> {
             COALESCE(sum(correct_count), 0)::int AS correct,
             COALESCE(sum(jsonb_array_length(answers)), 0)::int AS answered,
             COALESCE(max(best_streak), 0)::int AS best_streak,
+            COALESCE(max(correct_count), 0)::int AS best_correct,
             (
                 SELECT jsonb_build_object('score', b.score, 'mode', b.mode, 'difficulty', b.difficulty)
                 FROM quiz_sessions AS b
@@ -124,6 +126,7 @@ export async function getUserQuizStats(userId: string): Promise<UserQuizStats> {
         weekTotal: Number(row?.week_total ?? 0),
         accuracy: answered > 0 ? Number(row?.correct ?? 0) / answered : 0,
         bestStreak: Number(row?.best_streak ?? 0),
+        bestCorrect: Number(row?.best_correct ?? 0),
         bestGame: row?.best_game ?? null,
     };
 }

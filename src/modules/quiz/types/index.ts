@@ -116,5 +116,7 @@ export interface UserQuizStats {
     weekTotal: number;
     accuracy: number;
     bestStreak: number;
+    /** Most correct answers in one finished game (profile "Flawless" badge). */
+    bestCorrect: number;
     bestGame: { score: number; mode: QuizMode; difficulty: Difficulty } | null;
 }

@@ -14,8 +14,7 @@ import { ROUTES } from "@/lib/constants/route";
  * out, avatar menu when logged in, and a same-size placeholder while the
  * session loads (no "Login" flash, no layout shift).
  *
- * Menu items for Profile/Settings are added in the phases that build those
- * pages — no dead links until then.
+ * Menu items are added in the phases that build their pages (no dead links).
  */
 export function UserMenu() {
     const { data: session, isPending } = useSession();
@@ -113,7 +112,16 @@ function UserDropdown({ name, email, image, onSignOut }: UserInfo & { onSignOut:
                         <span className="user-menu-name">{name}</span>
                         <span className="user-menu-email">{email}</span>
                     </div>
-                    {/* prefetch={false}: /bookmarks is dynamic (see Navbar). */}
+                    {/* prefetch={false}: /profile and /bookmarks are dynamic (see Navbar). */}
+                    <Link
+                        href={ROUTES.DASHBOARD.PROFILE}
+                        prefetch={false}
+                        role="menuitem"
+                        className="user-menu-item"
+                        onClick={() => setOpen(false)}
+                    >
+                        Profile
+                    </Link>
                     <Link
                         href={ROUTES.DASHBOARD.BOOKMARKS}
                         prefetch={false}
@@ -140,15 +148,22 @@ function UserDropdown({ name, email, image, onSignOut }: UserInfo & { onSignOut:
     );
 }
 
-//  Avatar with initials fallback
+//  Avatar with initials fallback (also used by /profile, with a size + class)
 
-function UserAvatar({ name, email, image }: UserInfo) {
+export function UserAvatar({
+    name,
+    email,
+    image,
+    size = 32,
+    className,
+}: UserInfo & { size?: number; className?: string }) {
     const [failed, setFailed] = useState(false);
     const initials = getInitials(name || email);
+    const classes = className ? `user-avatar ${className}` : "user-avatar";
 
     if (!image || failed) {
         return (
-            <span className="user-avatar user-avatar-initials" aria-hidden="true">
+            <span className={`${classes} user-avatar-initials`} aria-hidden="true">
                 {initials}
             </span>
         );
@@ -158,9 +173,9 @@ function UserAvatar({ name, email, image }: UserInfo) {
         <Image
             src={image}
             alt=""
-            width={32}
-            height={32}
-            className="user-avatar"
+            width={size}
+            height={size}
+            className={classes}
             // Not run through Vercel image optimization (Hobby quota);
             // Google avatars can reject requests that send a referrer.
             unoptimized

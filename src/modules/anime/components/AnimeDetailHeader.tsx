@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Hammer } from "lucide-react";
 
 import { BookmarkButton } from "./BookmarkButton";
 import type { AnimeDetail } from "@/modules/anime/types";
@@ -97,6 +98,12 @@ export function AnimeDetailHeader({
                     {/* Bookmark Action */}
                     <div className="detail-header-actions">
                         <BookmarkButton animeId={anime.id} title={anime.title} posterUrl={anime.posterUrl} />
+                        {/* Placeholder for the per-anime quiz: static, no JS; the hammer swings on hover/tap. */}
+                        <button type="button" className="soon-btn" aria-disabled="true">
+                            <Hammer size={16} aria-hidden="true" className="soon-hammer" />
+                            <span>Quiz on this anime</span>
+                            <span className="soon-pill">Soon</span>
+                        </button>
                     </div>
                 </div>
             </div>

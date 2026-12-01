@@ -9,10 +9,11 @@ import { UserAvatar } from "@/modules/auth/components/UserMenu";
 import { BOOKMARK_STATUSES, BOOKMARK_STATUS_LABELS } from "@/modules/bookmarks/types";
 import { getBookmarkCounts } from "@/modules/bookmarks/services/bookmark-service";
 import { AchievementGrid } from "@/modules/profile/components/AchievementGrid";
+import { DangerZone } from "@/modules/profile/components/DangerZone";
 import { ProfileIdentity } from "@/modules/profile/components/ProfileIdentity";
 import { getProfileUser } from "@/modules/profile/services/profile-service";
 import { getAchievements } from "@/modules/profile/utils/achievements";
-import { getUserQuizStats } from "@/modules/quiz/services/leaderboard";
+import { getLeaderboard, getUserQuizStats } from "@/modules/quiz/services/leaderboard";
 
 // Private page: dynamic (reads the session), never indexed.
 export const metadata: Metadata = {
@@ -25,6 +26,12 @@ const formatJoined = (value: Date | string) =>
 
 const formatNumber = (n: number) => n.toLocaleString("en-US");
 
+// 1-based place on a cached top-50 board, or null when not on it.
+const rankOn = (board: { userId: string }[], userId: string) => {
+    const index = board.findIndex((row) => row.userId === userId);
+    return index === -1 ? null : index + 1;
+};
+
 export default async function ProfilePage() {
     // The real check (the proxy only looks for a cookie). User id from the session.
     const session = await requireSession(ROUTES.DASHBOARD.PROFILE);
@@ -32,12 +39,17 @@ export default async function ProfilePage() {
 
     // Name/bio/avatar from the database, not the session (its cookie caches
     // the user for 5 minutes, so it can hold a name from before an edit).
-    const [user, bookmarkCounts, quiz] = await Promise.all([
+    // Ranks come from the leaderboard cache (5 min, top 50): no new query.
+    const [user, bookmarkCounts, quiz, weekBoard, allBoard] = await Promise.all([
         getProfileUser(id),
         getBookmarkCounts(id),
         getUserQuizStats(id),
+        getLeaderboard("week").catch(() => []),
+        getLeaderboard("all").catch(() => []),
     ]);
     if (!user) redirect(ROUTES.AUTH.LOGIN); // account deleted mid-session
+    const weekRank = rankOn(weekBoard, id);
+    const allRank = rankOn(allBoard, id);
     const bookmarkTotal = BOOKMARK_STATUSES.reduce((sum, s) => sum + bookmarkCounts[s], 0);
 
     const quizStats = [
@@ -144,9 +156,25 @@ export default async function ProfilePage() {
                         ))}
                     </ul>
                 )}
+
+                {(weekRank || allRank) && (
+                    <p className="profile-rank">
+                        <Trophy size={15} aria-hidden="true" className="profile-rank-icon" />
+                        <span>
+                            {weekRank ? <strong>#{weekRank}</strong> : "Not in the top 50"} this week
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>
+                            {allRank ? <strong>#{allRank}</strong> : "Not in the top 50"} all-time
+                        </span>
+                    </p>
+                )}
             </section>
 
             <AchievementGrid achievements={getAchievements(bookmarkCounts, quiz)} />
+
+            {/* Always last. */}
+            <DangerZone />
         </div>
     );
 }

@@ -1,10 +1,10 @@
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { bookmarks } from "@/db/schema";
 import { LIMITS } from "@/lib/constants/limits";
 
-import { POSITION_GAP, type Bookmark, type BookmarkStatus, type BookmarkStatusMap } from "../types";
+import { BOOKMARK_STATUSES, POSITION_GAP, type Bookmark, type BookmarkStatus, type BookmarkStatusMap } from "../types";
 import type { MoveBookmarkInput, SetBookmarkStatusInput } from "../validations/bookmark-schema";
 
 /**
@@ -46,6 +46,19 @@ export async function getBookmarkStatusMap(userId: string): Promise<BookmarkStat
         .from(bookmarks)
         .where(eq(bookmarks.userId, userId));
     return Object.fromEntries(rows.map((r) => [r.animeId, r.status]));
+}
+
+/** How many bookmarks a user has in each status (profile stats). One GROUP BY. */
+export async function getBookmarkCounts(userId: string): Promise<Record<BookmarkStatus, number>> {
+    const rows = await db
+        .select({ status: bookmarks.status, n: count() })
+        .from(bookmarks)
+        .where(eq(bookmarks.userId, userId))
+        .groupBy(bookmarks.status);
+
+    const counts = Object.fromEntries(BOOKMARK_STATUSES.map((s) => [s, 0])) as Record<BookmarkStatus, number>;
+    for (const row of rows) counts[row.status] = Number(row.n);
+    return counts;
 }
 
 // A type alias (not an interface) so it satisfies db.execute's Record constraint.

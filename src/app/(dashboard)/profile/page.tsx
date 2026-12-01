@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Flame, Gamepad2, Target, Trophy } from "lucide-react";
 
 import { requireSession } from "@/lib/auth/session";
@@ -7,6 +8,8 @@ import { ROUTES } from "@/lib/constants/route";
 import { UserAvatar } from "@/modules/auth/components/UserMenu";
 import { BOOKMARK_STATUSES, BOOKMARK_STATUS_LABELS } from "@/modules/bookmarks/types";
 import { getBookmarkCounts } from "@/modules/bookmarks/services/bookmark-service";
+import { ProfileIdentity } from "@/modules/profile/components/ProfileIdentity";
+import { getProfileUser } from "@/modules/profile/services/profile-service";
 import { getUserQuizStats } from "@/modules/quiz/services/leaderboard";
 
 // Private page: dynamic (reads the session), never indexed.
@@ -23,9 +26,16 @@ const formatNumber = (n: number) => n.toLocaleString("en-US");
 export default async function ProfilePage() {
     // The real check (the proxy only looks for a cookie). User id from the session.
     const session = await requireSession(ROUTES.DASHBOARD.PROFILE);
-    const { id, name, email, image, createdAt } = session.user;
+    const { id } = session.user;
 
-    const [bookmarkCounts, quiz] = await Promise.all([getBookmarkCounts(id), getUserQuizStats(id)]);
+    // Name/bio/avatar from the database, not the session (its cookie caches
+    // the user for 5 minutes, so it can hold a name from before an edit).
+    const [user, bookmarkCounts, quiz] = await Promise.all([
+        getProfileUser(id),
+        getBookmarkCounts(id),
+        getUserQuizStats(id),
+    ]);
+    if (!user) redirect(ROUTES.AUTH.LOGIN); // account deleted mid-session
     const bookmarkTotal = BOOKMARK_STATUSES.reduce((sum, s) => sum + bookmarkCounts[s], 0);
 
     const quizStats = [
@@ -43,12 +53,19 @@ export default async function ProfilePage() {
     return (
         <div className="profile-page">
             <header className="profile-header">
-                <UserAvatar name={name} email={email} image={image} size={88} className="profile-avatar" />
-                <div className="profile-identity">
-                    <h1 className="profile-name">{name}</h1>
-                    <p className="profile-email">{email}</p>
-                    <p className="profile-joined">Joined {formatJoined(createdAt)}</p>
-                </div>
+                <UserAvatar
+                    name={user.name}
+                    email={user.email}
+                    image={user.image}
+                    size={88}
+                    className="profile-avatar"
+                />
+                <ProfileIdentity
+                    name={user.name}
+                    email={user.email}
+                    bio={user.bio}
+                    joined={formatJoined(user.createdAt)}
+                />
             </header>
 
             <section className="profile-section" aria-labelledby="profile-watchlist-title">

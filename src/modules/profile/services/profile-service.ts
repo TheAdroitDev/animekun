@@ -33,6 +33,17 @@ export async function getProfileUser(userId: string): Promise<ProfileUser | null
     return row ?? null;
 }
 
+/**
+ * Delete the account: one DELETE. Every table that points at users
+ * (sessions, accounts, bookmarks, quiz games, preferences, achievements,
+ * chat) cascades. ai_usage keys ("user:<uuid>") have no foreign key and stay
+ * until they age out; they hold only daily counts.
+ */
+export async function deleteUser(userId: string): Promise<boolean> {
+    const rows = await db.delete(users).where(eq(users.id, userId)).returning({ id: users.id });
+    return rows.length > 0;
+}
+
 /** One UPDATE. Returns false when the user no longer exists. */
 export async function updateProfile(userId: string, name: string, bio: string | null): Promise<boolean> {
     const rows = await db
